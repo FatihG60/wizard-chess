@@ -179,7 +179,7 @@ const MarbleReflectorShader = {
       refl += texture2DProj(tDiffuse, vUv + vec4(-off,  off, 0.0, 0.0)).rgb * 0.14;
       refl += texture2DProj(tDiffuse, vUv + vec4( off, -off, 0.0, 0.0)).rgb * 0.14;
       refl += texture2DProj(tDiffuse, vUv + vec4(-off, -off, 0.0, 0.0)).rgb * 0.14;
-      refl = min(refl * color, vec3(1.25));
+      refl = min(refl * color, vec3(0.82));
 
       float reflLuma = dot(refl, vec3(0.2126, 0.7152, 0.0722));
       float pieceMask = smoothstep(0.065, 0.30, reflLuma);
@@ -188,11 +188,11 @@ const MarbleReflectorShader = {
         floor(clamp(vBoardUv.x, 0.0, 0.9999) * 8.0) + floor(clamp(vBoardUv.y, 0.0, 0.9999) * 8.0),
         2.0
       );
-      float baseAlpha = mix(0.30, 0.065, parity) * pieceMask;
+      float baseAlpha = mix(0.22, 0.025, parity) * pieceMask;
 
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
       float fresnel = pow(1.0 - clamp(dot(viewDir, vec3(0.0, 1.0, 0.0)), 0.0, 1.0), 2.1);
-      float alpha = clamp((baseAlpha + fresnel * 0.12 * pieceMask) * uOpacityScale, 0.0, 0.38);
+      float alpha = clamp((baseAlpha + fresnel * 0.055 * pieceMask) * uOpacityScale, 0.0, 0.26);
 
       gl_FragColor = vec4(refl, alpha);
     }
@@ -366,7 +366,7 @@ export class CathedralScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(width, height);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.04;
+    this.renderer.toneMappingExposure = 0.98;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -939,8 +939,8 @@ export class CathedralScene {
     this.scene.add(this.keyLight);
 
     // Cool blue moonlight rim from lancet stained-glass windows
-    this.moonRimLight = this.trackLight(new THREE.DirectionalLight(0x6c9ef0, 0.95));
-    this.moonRimLight.position.set(4.5, 10.5, -12.0);
+    this.moonRimLight = this.trackLight(new THREE.DirectionalLight(0x6c9ef0, 0.78));
+    this.moonRimLight.position.set(5.5, 13.5, -13.0);
     this.scene.add(this.moonRimLight);
 
     // Subtle overhead sanctum fill so tops of crowns and faces read sharply
@@ -967,8 +967,9 @@ export class CathedralScene {
         roughnessMap: lightMarble.roughnessMap,
         bumpMap: lightMarble.bumpMap,
         bumpScale: 0.004,
-        roughness: 0.28,
-        metalness: 0.04,
+        roughness: 0.72,
+        metalness: 0.02,
+        envMapIntensity: 0.32,
       })
     );
     const lightMat = this.lightSquareMat;
@@ -979,8 +980,9 @@ export class CathedralScene {
         roughnessMap: darkMarble.roughnessMap,
         bumpMap: darkMarble.bumpMap,
         bumpScale: 0.005,
-        roughness: 0.24,
-        metalness: 0.08,
+        roughness: 0.56,
+        metalness: 0.05,
+        envMapIntensity: 0.42,
       })
     );
     const darkMat = this.darkSquareMat;
@@ -1372,11 +1374,11 @@ export class CathedralScene {
     bumpCanvas.height = size;
     const bCtx = bumpCanvas.getContext('2d')!;
 
-    // Base fill
+    // Base fill (honed satin marble roughness to prevent specular glare blowout)
     dCtx.fillStyle = isLight ? '#E7DFCF' : '#181C24';
     dCtx.fillRect(0, 0, size, size);
 
-    rCtx.fillStyle = isLight ? '#404040' : '#323232';
+    rCtx.fillStyle = isLight ? '#C8C8C8' : '#B4B4B4';
     rCtx.fillRect(0, 0, size, size);
 
     bCtx.fillStyle = '#808080';
@@ -1442,7 +1444,7 @@ export class CathedralScene {
       bCtx.lineWidth = width * 0.8;
       bCtx.stroke();
 
-      rCtx.strokeStyle = 'rgba(110, 110, 110, 0.3)';
+      rCtx.strokeStyle = 'rgba(215, 215, 215, 0.35)';
       rCtx.lineWidth = width;
       rCtx.stroke();
     }

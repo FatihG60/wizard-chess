@@ -132,8 +132,8 @@ export class CombatFX {
     this.selectedMat = new THREE.MeshBasicMaterial({
       map: this.selectedTex,
       transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.96,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -142,8 +142,8 @@ export class CombatFX {
     this.quietMoveMat = new THREE.MeshBasicMaterial({
       map: this.quietMoveTex,
       transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.96,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -152,8 +152,8 @@ export class CombatFX {
     this.captureMoveMat = new THREE.MeshBasicMaterial({
       map: this.captureMoveTex,
       transparent: true,
-      opacity: 0.94,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.98,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -161,10 +161,10 @@ export class CombatFX {
 
     this.checkHaloMat = new THREE.MeshBasicMaterial({
       map: this.checkHaloTex,
-      color: new THREE.Color(2.2, 2.2, 2.2),
+      color: 0xffffff,
       transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.94,
+      blending: THREE.NormalBlending,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
@@ -230,14 +230,15 @@ export class CombatFX {
     if (selectedSquare) {
       const { x, z } = squareToWorld(selectedSquare);
       const selMesh = new THREE.Mesh(this.planeGeo, this.selectedMat);
-      selMesh.position.set(x, 0.018, z);
+      selMesh.position.set(x, 0.022, z);
       selMesh.scale.set(0.96, 1, 0.96);
+      selMesh.renderOrder = 5;
       this.highlightGroup.add(selMesh);
       this.selectedMesh = selMesh;
 
       // Rotating arcane selection aura underneath levitating selected piece
       const auraGroup = new THREE.Group();
-      auraGroup.position.set(x, 0.032, z);
+      auraGroup.position.set(x, 0.034, z);
       const themeVfx = THEMES[this.currentTheme].combatVfx;
 
       const outerGeo = new THREE.RingGeometry(0.36, 0.43, 32);
@@ -245,12 +246,13 @@ export class CombatFX {
       const outerMat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(themeVfx.selectHex),
         transparent: true,
-        opacity: 0.78,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.88,
+        blending: THREE.NormalBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
       const outerMesh = new THREE.Mesh(outerGeo, outerMat);
+      outerMesh.renderOrder = 6;
       auraGroup.add(outerMesh);
 
       const innerGeo = new THREE.RingGeometry(0.24, 0.28, 6);
@@ -258,13 +260,14 @@ export class CombatFX {
       const innerMat = new THREE.MeshBasicMaterial({
         color: new THREE.Color(themeVfx.quietHex),
         transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.86,
+        blending: THREE.NormalBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
       const innerMesh = new THREE.Mesh(innerGeo, innerMat);
       innerMesh.position.y = 0.004;
+      innerMesh.renderOrder = 6;
       auraGroup.add(innerMesh);
 
       this.highlightGroup.add(auraGroup);
@@ -283,14 +286,16 @@ export class CombatFX {
       const { x, z } = squareToWorld(move.to);
       if (isThreat) {
         const capMesh = new THREE.Mesh(this.planeGeo, this.captureMoveMat);
-        capMesh.position.set(x, 0.025, z);
-        capMesh.scale.set(0.92, 1, 0.92);
+        capMesh.position.set(x, 0.027, z);
+        capMesh.scale.set(0.94, 1, 0.94);
+        capMesh.renderOrder = 5;
         this.highlightGroup.add(capMesh);
         this.captureMeshes.push(capMesh);
       } else {
         const quietMesh = new THREE.Mesh(this.planeGeo, this.quietMoveMat);
-        quietMesh.position.set(x, 0.025, z);
-        quietMesh.scale.set(0.68, 1, 0.68);
+        quietMesh.position.set(x, 0.026, z);
+        quietMesh.scale.set(0.78, 1, 0.78);
+        quietMesh.renderOrder = 5;
         this.highlightGroup.add(quietMesh);
         this.quietMeshes.push(quietMesh);
       }
@@ -878,14 +883,14 @@ export class CombatFX {
     const clampedDt = Math.min(Math.max(dt, 0), 0.05);
     this.elapsed += clampedDt;
 
-    // Pulse legal move & selection indicators
+    // Pulse legal move & selection indicators while staying opaque enough to prevent HDR tile bleed
     const pulseSlow = 0.5 + 0.5 * Math.sin(this.elapsed * 3.4);
-    this.quietMoveMat.opacity = 0.74 + pulseSlow * 0.2;
-    this.captureMoveMat.opacity = 0.8 + pulseSlow * 0.18;
-    this.selectedMat.opacity = 0.82 + pulseSlow * 0.15;
+    this.quietMoveMat.opacity = 0.96 + pulseSlow * 0.04;
+    this.captureMoveMat.opacity = 0.96 + pulseSlow * 0.04;
+    this.selectedMat.opacity = 0.94 + pulseSlow * 0.06;
 
     for (let i = 0; i < this.quietMeshes.length; i++) {
-      const s = 0.66 + Math.sin(this.elapsed * 3.4 + i * 0.25) * 0.035;
+      const s = 0.76 + Math.sin(this.elapsed * 3.4 + i * 0.25) * 0.035;
       this.quietMeshes[i].scale.set(s, 1, s);
     }
 
@@ -1108,24 +1113,27 @@ export class CombatFX {
     canvas.height = size;
     const ctx = canvas.getContext('2d')!;
 
-    // Subtle warm golden center glow
-    const rad = ctx.createRadialGradient(128, 128, 12, 128, 128, 124);
-    rad.addColorStop(0, 'rgba(245, 197, 66, 0.22)');
-    rad.addColorStop(0.7, 'rgba(245, 197, 66, 0.14)');
-    rad.addColorStop(1, 'rgba(245, 197, 66, 0)');
+    // Warm translucent amber wash so selected tile separates on both white & dark marble
+    const rad = ctx.createRadialGradient(128, 128, 14, 128, 128, 122);
+    rad.addColorStop(0, 'rgba(212, 175, 55, 0.26)');
+    rad.addColorStop(0.74, 'rgba(212, 175, 55, 0.18)');
+    rad.addColorStop(1, 'rgba(212, 175, 55, 0)');
     ctx.fillStyle = rad;
     ctx.fillRect(0, 0, size, size);
 
-    // Crisp glowing golden border halo
-    ctx.strokeStyle = 'rgba(245, 205, 86, 0.95)';
-    ctx.lineWidth = 10;
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = 'rgba(255, 205, 75, 0.9)';
+    // Dark obsidian contrast outer stroke so gold reads cleanly on bright marble & snow
+    ctx.strokeStyle = 'rgba(8, 10, 16, 0.92)';
+    ctx.lineWidth = 20;
     ctx.strokeRect(16, 16, size - 32, size - 32);
 
-    ctx.strokeStyle = 'rgba(255, 236, 168, 0.9)';
+    // Bold 24k gold selection border
+    ctx.strokeStyle = '#F5C84B';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(16, 16, size - 32, size - 32);
+
+    // Crisp inner ivory-gold hairline
+    ctx.strokeStyle = 'rgba(255, 240, 175, 0.95)';
     ctx.lineWidth = 3;
-    ctx.shadowBlur = 0;
     ctx.strokeRect(24, 24, size - 48, size - 48);
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -1140,29 +1148,34 @@ export class CombatFX {
     canvas.height = size;
     const ctx = canvas.getContext('2d')!;
 
-    // Soft cyan/teal outer radial halo
-    const glow = ctx.createRadialGradient(128, 128, 18, 128, 128, 118);
-    glow.addColorStop(0, 'rgba(56, 189, 248, 0.72)');
-    glow.addColorStop(0.35, 'rgba(45, 212, 191, 0.46)');
-    glow.addColorStop(0.68, 'rgba(56, 189, 248, 0.12)');
-    glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, size, size);
-
-    // Clean luminous cyan/teal disc center
+    // Outer tactical destination ring: near-solid dark contrast halo + crisp cyan/teal ring
     ctx.beginPath();
-    ctx.arc(128, 128, 44, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.88)';
-    ctx.shadowBlur = 14;
-    ctx.shadowColor = '#2DD4BF';
+    ctx.arc(128, 128, 86, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(8, 16, 28, 0.95)';
+    ctx.lineWidth = 18;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(128, 128, 86, 0, Math.PI * 2);
+    ctx.strokeStyle = '#06B6D4';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    // Near-solid dark obsidian backing disc behind center orb (zero bright-tile bleed-through)
+    ctx.beginPath();
+    ctx.arc(128, 128, 52, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(8, 16, 28, 0.96)';
     ctx.fill();
 
-    // Crisp outer teal ring
+    // Rich saturated cyan-cobalt center orb
+    const orbGrad = ctx.createRadialGradient(120, 120, 4, 128, 128, 42);
+    orbGrad.addColorStop(0, '#38BDF8');
+    orbGrad.addColorStop(0.55, '#0EA5E9');
+    orbGrad.addColorStop(1, '#0284C7');
     ctx.beginPath();
-    ctx.arc(128, 128, 76, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(45, 212, 191, 0.78)';
-    ctx.lineWidth = 5;
-    ctx.stroke();
+    ctx.arc(128, 128, 40, 0, Math.PI * 2);
+    ctx.fillStyle = orbGrad;
+    ctx.fill();
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -1176,42 +1189,56 @@ export class CombatFX {
     canvas.height = size;
     const ctx = canvas.getContext('2d')!;
 
-    // Amber-crimson radial danger glow
-    const glow = ctx.createRadialGradient(128, 128, 56, 128, 128, 124);
+    // Subtle crimson-dark radial target wash
+    const glow = ctx.createRadialGradient(128, 128, 54, 128, 128, 124);
     glow.addColorStop(0, 'rgba(239, 68, 68, 0)');
-    glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.28)');
-    glow.addColorStop(0.8, 'rgba(239, 68, 68, 0.45)');
+    glow.addColorStop(0.58, 'rgba(220, 38, 38, 0.24)');
+    glow.addColorStop(0.84, 'rgba(239, 68, 68, 0.42)');
     glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, size, size);
 
-    // Outer crimson target ring
+    // Dark obsidian backing ring so crimson reads starkly against pale marble
     ctx.beginPath();
-    ctx.arc(128, 128, 96, 0, Math.PI * 2);
+    ctx.arc(128, 128, 94, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(16, 6, 8, 0.72)';
+    ctx.lineWidth = 22;
+    ctx.stroke();
+
+    // Bold crimson outer target ring
+    ctx.beginPath();
+    ctx.arc(128, 128, 94, 0, Math.PI * 2);
     ctx.strokeStyle = '#EF4444';
-    ctx.lineWidth = 10;
-    ctx.shadowBlur = 16;
-    ctx.shadowColor = '#EF4444';
+    ctx.lineWidth = 12;
     ctx.stroke();
 
-    // Inner amber ring
+    // Inner bright amber ring
     ctx.beginPath();
-    ctx.arc(128, 128, 78, 0, Math.PI * 2);
-    ctx.strokeStyle = '#F59E0B';
-    ctx.lineWidth = 4.5;
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#F59E0B';
+    ctx.arc(128, 128, 76, 0, Math.PI * 2);
+    ctx.strokeStyle = '#FBBF24';
+    ctx.lineWidth = 5;
     ctx.stroke();
 
-    // 4 sharp cardinal target ticks
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#FBBF24';
-    ctx.lineWidth = 6;
+    // 4 dark-outlined amber cardinal target ticks
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2;
+      const x1 = 128 + Math.cos(a) * 80;
+      const y1 = 128 + Math.sin(a) * 80;
+      const x2 = 128 + Math.cos(a) * 114;
+      const y2 = 128 + Math.sin(a) * 114;
+
+      ctx.strokeStyle = 'rgba(16, 6, 8, 0.8)';
+      ctx.lineWidth = 11;
       ctx.beginPath();
-      ctx.moveTo(128 + Math.cos(a) * 84, 128 + Math.sin(a) * 84);
-      ctx.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FBBF24';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
       ctx.stroke();
     }
 
