@@ -5,6 +5,7 @@
 ![chess.js](https://img.shields.io/badge/chess.js-1.4.0-1e293b?style=flat-square)
 ![Blender GLB](https://img.shields.io/badge/Blender_5.3-5_Sculpted_Armies_(10_GLBs)-1e293b?style=flat-square&logo=blender&logoColor=ea7600)
 ![Vite](https://img.shields.io/badge/Vite-8.3-1e293b?style=flat-square&logo=vite&logoColor=ffd62e)
+![Tauri v2](https://img.shields.io/badge/Tauri_v2-Windows_Desktop-1e293b?style=flat-square&logo=tauri&logoColor=ffc131)
 ![Vitest](https://img.shields.io/badge/Vitest-18%2F18_Passing-14532d?style=flat-square&logo=vitest&logoColor=white)
 
 An interactive 3D Wizard's Chess web game featuring **6 playable 3D realms**, **5 Blender 5.3 sculpted `.glb` army sets (10 files — led by the organic high-poly Sovereign Reliquary v2 sculpts)** with procedural Three.js PBR fallback, **real-time planar marble reflections**, **selective HDR Bloom & Battle-Focus Bokeh**, **3D Reliquary Trophy Ledges**, **true piece dismemberment + scorch craters**, an in-game **3D Piece Sculpt** hot-swapper, **adaptive realm music & Web Audio SFX**, and a **non-blocking Alpha-Beta + Quiescence chess AI**.
@@ -182,6 +183,23 @@ npm run preview
 # 5. Run Vitest unit test suite / Birim testlerini calistir
 npm test
 ```
+
+### Windows Desktop App (Tauri v2) / Windows Masaustu Uygulamasi
+
+The project also builds as a native Windows desktop application using **Tauri v2 (Rust + WebView2)** with all 10 `.glb` armies and soundtrack bundled offline, dark title bar theming, Sovereign Crown desktop icons (`src-tauri/icons/`), and **`F11`** native fullscreen toggle:
+
+```bash
+# Run native desktop app in hot-reload dev mode
+npm run desktop:dev
+
+# Build standalone .exe + Windows NSIS & MSI installers
+npm run desktop:build
+```
+
+Production build outputs:
+- Standalone binary: `src-tauri/target/release/wizard-chess.exe`
+- Windows NSIS Setup (`.exe`, English & Turkish installer): `src-tauri/target/release/bundle/nsis/Wizard Chess 3D Sanctum_1.0.0_x64-setup.exe`
+- Windows Installer (`.msi`): `src-tauri/target/release/bundle/msi/Wizard Chess 3D Sanctum_1.0.0_x64_en-US.msi`
 
 ### Regenerating Blender GLB Armies (Optional)
 

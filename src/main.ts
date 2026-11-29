@@ -1089,6 +1089,27 @@ async function bootstrap(): Promise<void> {
     canvas.style.cursor = '';
   });
 
+  window.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key !== 'F11') return;
+    e.preventDefault();
+    void (async () => {
+      try {
+        if ('__TAURI_INTERNALS__' in window) {
+          const { getCurrentWindow } = await import('@tauri-apps/api/window');
+          const win = getCurrentWindow();
+          const isFs = await win.isFullscreen();
+          await win.setFullscreen(!isFs);
+        } else if (!document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (err) {
+        console.warn('[WizardChess] Fullscreen toggle failed:', err);
+      }
+    })();
+  });
+
   // Initial board setup & loading progress
   try {
     const initialSnapshot = controller.getSnapshot();
